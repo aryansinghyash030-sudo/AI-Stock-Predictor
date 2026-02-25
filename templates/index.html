@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Stock Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-gradient-to-r from-blue-500 to-indigo-600 min-h-screen flex items-center justify-center">
+
+<div class="bg-white p-8 rounded-2xl shadow-2xl w-96">
+
+    <h1 class="text-2xl font-bold text-center mb-6 text-gray-700">
+        📈 AI Stock Predictor
+    </h1>
+
+    <form action="/predict" method="POST" class="space-y-4">
+        <input 
+            type="text" 
+            name="stock_symbol" 
+            placeholder="Enter Stock Symbol (e.g. AAPL)"
+            class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+            required
+        >
+
+        <button 
+            type="submit"
+            class="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition"
+        >
+            Predict
+        </button>
+    </form>
+
+    {% if actual %}
+    <div class="mt-6 bg-gray-100 p-4 rounded-lg">
+        <p><strong>Last Closing Price:</strong> ${{ actual }}</p>
+        <p><strong>Predicted Price:</strong> ${{ prediction }}</p>
+        <p><strong>Change:</strong> {{ percent }}%</p>
+        <p class="text-lg font-bold mt-2">{{ suggestion }}</p>
+    </div>
+
+    <canvas id="stockChart" class="mt-4"></canvas>
+
+    <script>
+        const ctx = document.getElementById('stockChart').getContext('2d');
+        const stockChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array({{ chart_data|length }}).fill(""),
+                datasets: [{
+                    label: 'Last 30 Days Price',
+                    data: {{ chart_data }},
+                    borderColor: 'blue',
+                    fill: false
+                }]
+            }
+        });
+    </script>
+    {% endif %}
+
+    {% if error %}
+    <div class="mt-6 text-red-600 font-semibold">
+        {{ error }}
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
